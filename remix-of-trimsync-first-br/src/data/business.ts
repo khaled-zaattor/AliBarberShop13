@@ -41,6 +41,11 @@ export const BUSINESS = {
   geo: { lat: 27.8288039, lng: -82.6914737 },
 
   mapsUrl: MAPS_URL,
+  // Google's permanent link to this exact Maps place (the CID). Unlike the long
+  // search URL above it never changes, which makes it the right identifier for
+  // sameAs: it tells search and AI engines which "Ali's Barbershop" on Google
+  // Maps this website belongs to. There are several in other states.
+  mapsCidUrl: "https://maps.google.com/?cid=15098769549046085973",
   mapsEmbedUrl:
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3529.461893485!2d-82.6914737!3d27.8288039!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88c2e5e61c59b849%3A0xd1899ae87c607955!2sAli's%20Barbershop!5e0!3m2!1sen!2sus!4v1716000000000!5m2!1sen!2sus",
 
@@ -94,3 +99,68 @@ export const BUSINESS_HOURS: BusinessHours[] = [
   { day_of_week: 5, is_closed: false, open_time: "09:00:00", close_time: "20:00:00", slot_duration: 30 },
   { day_of_week: 6, is_closed: false, open_time: "09:00:00", close_time: "19:00:00", slot_duration: 30 },
 ];
+
+/**
+ * Holiday and other one-off hours. Add an entry before each holiday and keep it
+ * identical to the "Special hours" set on the Google Business Profile, or the
+ * two disagree on the day it matters most.
+ *
+ * Omit open/close to mark the shop closed that day. Past dates are ignored
+ * automatically, so old entries can stay until someone tidies up.
+ *
+ * Example:
+ *   { date: "2026-12-25", label: "Christmas Day" },                                  // closed
+ *   { date: "2026-12-24", label: "Christmas Eve", open: "09:00", close: "15:00" },
+ */
+export interface SpecialHours {
+  /** YYYY-MM-DD, shop local time. */
+  date: string;
+  label: string;
+  /** HH:MM, 24-hour. Leave both out when closed. */
+  open?: string;
+  close?: string;
+}
+
+export const HOLIDAY_HOURS: SpecialHours[] = [];
+
+/** Today's date in the shop's time zone as YYYY-MM-DD. */
+export const shopToday = (now: Date = new Date()): string =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+
+/** Holiday entries from today onward, soonest first. */
+export const upcomingSpecialHours = (
+  list: SpecialHours[] = HOLIDAY_HOURS,
+  now: Date = new Date()
+): SpecialHours[] => {
+  const today = shopToday(now);
+  return list
+    .filter((h) => h.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+};
+
+// "09:00" → "9:00 AM"
+const fmtTime = (t: string): string => {
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+};
+
+/**
+ * "Christmas Eve (Thu, Dec 24): 9:00 AM – 3:00 PM". The date is formatted in
+ * UTC from noon so the weekday can't shift whatever the visitor's time zone.
+ */
+export const specialHoursLine = (h: SpecialHours): string => {
+  const day = new Date(`${h.date}T12:00:00Z`).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+  const when =
+    h.open && h.close ? `${fmtTime(h.open)} – ${fmtTime(h.close)}` : "Closed";
+  return `${h.label} (${day}): ${when}`;
+};
