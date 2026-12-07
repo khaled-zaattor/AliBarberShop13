@@ -101,8 +101,10 @@ export function barberShop() {
     ...specialHours(),
     // sameAs is what lets an entity-resolution engine decide that the Instagram
     // account, the Facebook page and this website are one business rather than
-    // three. Keep every profile listed here.
+    // three. Keep every profile listed here, and add Yelp, Booksy, Apple Maps
+    // and Bing Places URLs once those listings are claimed and match the NAP.
     sameAs: [
+      BUSINESS.mapsCidUrl,
       BUSINESS.socials.instagram,
       BUSINESS.socials.facebook,
       BUSINESS.socials.tiktok,

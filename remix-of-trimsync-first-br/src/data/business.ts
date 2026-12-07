@@ -41,6 +41,11 @@ export const BUSINESS = {
   geo: { lat: 27.8288039, lng: -82.6914737 },
 
   mapsUrl: MAPS_URL,
+  // Google's permanent link to this exact Maps place (the CID). Unlike the long
+  // search URL above it never changes, which makes it the right identifier for
+  // sameAs: it tells search and AI engines which "Ali's Barbershop" on Google
+  // Maps this website belongs to. There are several in other states.
+  mapsCidUrl: "https://maps.google.com/?cid=15098769549046085973",
   mapsEmbedUrl:
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3529.461893485!2d-82.6914737!3d27.8288039!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x88c2e5e61c59b849%3A0xd1899ae87c607955!2sAli's%20Barbershop!5e0!3m2!1sen!2sus!4v1716000000000!5m2!1sen!2sus",
 
